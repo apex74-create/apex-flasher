@@ -1,0 +1,1 @@
+{"builds":[{"chipFamily":"ESP32","parts":[{"offset":4096,"path":"firmware/17-bravo/bootloader.bin"},{"offset":32768,"path":"firmware/17-bravo/partitions.bin"},{"offset":57344,"path":"firmware/17-bravo/boot_app0.bin"},{"offset":65536,"path":"firmware/17-bravo/firmware.bin"}]}],"name":"17 BRAVO","version":"1.0.0"}

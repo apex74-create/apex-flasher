@@ -178,6 +178,33 @@
     </ul>
   </div>
 
+  <!-- ============ SLOT FOUR — 17 BRAVO ============ -->
+  <div class="slot" id="slot-17-bravo">
+    <div class="board">SLOT FOUR · BOARD: CYD — ESP32-2432S028 (ESP32, 2.8&Prime; TOUCH GLASS)</div>
+    <h3>17 BRAVO</h3>
+    <p class="what">The Wi-Fi Analyzer trimming-ball face, native on the
+    board — its own radio does the hearing. Passive sweeps of the 2.4 GHz
+    air; every network it hears is set on the dome by strength, strongest
+    band orange, second amber, the rest green, and the ball trims to
+    where the power sits. Tap the glass for the census, strongest first.
+    It only listens — it transmits nothing.</p>
+    <esp-web-install-button manifest="manifest-17-bravo.json" erase-first>
+      <button slot="activate" class="flashbtn">FLASH</button>
+    </esp-web-install-button>
+    <p class="empty-seat">The build is hosted here, with this page — served
+    by the manifest above. There is no file for you to fetch, hold, or
+    lose: plug the board in, press FLASH, and the string assembly below
+    runs.</p>
+    <div class="state" id="bravo-state" aria-live="polite"></div>
+    <ul class="seq" id="bravo-seq">
+      <li data-s="connect">1 · TALK TO THE BOARD — the port opens, the chip names itself</li>
+      <li data-s="erase">2 · ERASE FIRST — whatever was on the board is gone</li>
+      <li data-s="partitions">3 · PARTITIONS — copied and laid in the order the iron requires</li>
+      <li data-s="load">4 · LOAD — the build is written down clean</li>
+      <li data-s="done">5 · DONE — board restarts into the Apex build</li>
+    </ul>
+  </div>
+
   <!-- ============ EMPTY SEATS — named, no dead buttons ============ -->
   <div class="slot">
     <div class="board">FURTHER SLOTS</div>
@@ -342,6 +369,7 @@
   wireSlot('slot-nerd-miner', 'miner-state', 'miner-seq');
   wireSlot('slot-asteroids', 'asteroids-state', 'asteroids-seq');
   wireSlot('slot-lunar-lander', 'lander-state', 'lander-seq');
+  wireSlot('slot-17-bravo', 'bravo-state', 'bravo-seq');
 })();
 </script>
 </body>
