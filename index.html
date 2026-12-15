@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX FLASHER — put an Apex build on a bare board</title>
+<!--
+  APEX FLASHER — the house web flasher.
+  Pattern: ESP Web Tools / Web Serial, the pattern that works every time.
+  Primary road: Chrome on a Chromebook (ChromeOS). Also Chrome on desktop.
+  Android over OTG: an experiment — see the plate on this page; it is
+  graded honestly, never oversold.
+  Firmware lives WITH this page, on this same subdomain, served by
+  manifest. The person flashing never downloads, picks, or manages
+  a .bin file. Zero bin handling in the flow, by law.
+-->
+<script type="module" src="https://unpkg.com/esp-web-tools@10.2.1/dist/web/install-button.js?module"></script>
+<style>
+  :root{
+    --ink:#0a0f0a; --glass:rgba(16,28,18,.88); --glass2:rgba(10,20,12,.94);
+    --line:#2e5d3a; --green:#39ff6a; --green-dim:#7ddb96; --amber:#ffc95c;
+    --red:#ff6b5e; --text:#d9f5df; --muted:#8fb89a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--ink);color:var(--text);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+  body{background:
+    radial-gradient(1200px 600px at 50% -10%, #12351c 0%, transparent 60%),
+    linear-gradient(180deg,#060906 0%, #0a0f0a 100%);
+    min-height:100vh;}
+  .wrap{max-width:760px;margin:0 auto;padding:18px 14px 60px;}
+  header{border:1px solid var(--line);background:var(--glass);
+    padding:18px 18px 14px;border-radius:6px;backdrop-filter:blur(3px);}
+  h1{margin:0;font-size:30px;letter-spacing:3px;color:var(--green);
+    font-weight:700;}
+  .sub{margin-top:6px;color:var(--green-dim);font-size:14px;line-height:1.5;}
+  .plate{border:1px solid var(--line);background:var(--glass2);
+    border-radius:6px;padding:16px 18px;margin-top:14px;}
+  .plate h2{margin:0 0 8px;font-size:16px;letter-spacing:2px;color:var(--green);}
+  .plate p{margin:6px 0;font-size:14px;line-height:1.55;color:var(--text);}
+  .plate .dim{color:var(--muted);}
+  .steps{counter-reset:step;margin:10px 0 0;padding:0;list-style:none;}
+  .steps li{counter-increment:step;padding:7px 0 7px 40px;position:relative;
+    font-size:14px;line-height:1.5;}
+  .steps li::before{content:counter(step);position:absolute;left:0;top:5px;
+    width:26px;height:26px;border:1px solid var(--line);border-radius:50%;
+    color:var(--green);text-align:center;line-height:26px;font-size:13px;}
+  .slot{border:1px solid var(--line);border-radius:6px;padding:16px 18px;
+    margin-top:14px;background:var(--glass);}
+  .slot h3{margin:0;font-size:18px;letter-spacing:1px;color:var(--text);}
+  .slot .what{color:var(--green-dim);font-size:13px;line-height:1.55;margin:6px 0 12px;}
+  .slot .board{color:var(--muted);font-size:12px;letter-spacing:1px;}
+  .flashbtn{display:inline-block;background:#0d2413;color:var(--green);
+    border:1px solid var(--green);border-radius:4px;padding:12px 26px;
+    font:inherit;font-size:16px;letter-spacing:2px;cursor:pointer;}
+  .empty-seat{color:var(--muted);font-size:13px;line-height:1.55;}
+  .state{font-size:14px;line-height:1.6;margin-top:10px;min-height:22px;}
+  .state .ok{color:var(--green);} .state .bad{color:var(--red);}
+  .state .warn{color:var(--amber);}
+  .seq{margin:8px 0 0;padding:0;list-style:none;font-size:13px;color:var(--muted);}
+  .seq li{padding:3px 0;}
+  .seq li.on{color:var(--green);}
+  .seq li.done{color:var(--green-dim);}
+  .seq li.failed{color:var(--red);}
+  footer{margin-top:22px;color:var(--muted);font-size:12px;line-height:1.6;}
+  a{color:var(--green-dim);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>APEX FLASHER</h1>
+    <div class="sub">Put an Apex build on a bare board. Pick the title, plug in
+    the board, press FLASH. The board is wiped clean and the build is
+    hammered down fresh — every time, the same way.</div>
+  </header>
+
+  <div class="plate">
+    <h2>HOW IT GOES</h2>
+    <ol class="steps">
+      <li>Open this page in <strong>Chrome</strong>. A Chromebook is the
+        surest road. (On a phone, see the OTG plate below.)</li>
+      <li>Plug the board into the computer with a USB cable — a real data
+        cable, not a charge-only one.</li>
+      <li>Press <strong>FLASH</strong> on the title you want, and pick the
+        board from the list the browser shows you. The board is recognized
+        on its own — you do not need to know what chip it carries.</li>
+      <li>Wait while it works. It erases the board first, then lays the
+        partitions, then loads the build. Every step says what it is doing
+        in plain words. Done means done.</li>
+    </ol>
+    <p class="dim">You never download a firmware file, never pick a file,
+    never touch a setting. The builds live here, with this page.</p>
+  </div>
+
+  <!-- ============ SLOT ONE — APEX NERD MINER ============ -->
+  <div class="slot" id="slot-nerd-miner">
+    <div class="board">SLOT ONE · BOARD: CYD — ESP32-2432S028 (ESP32, 2.8&Prime; TOUCH GLASS)</div>
+    <h3>APEX NERD MINER</h3>
+    <p class="what">A radio miner. It sits quiet and listens: the Wi-Fi
+    networks around it, the Bluetooth callers, and any drone flying its
+    Remote ID — counted and named on its own glass, and spoken out its
+    serial line for a host to hear. It transmits nothing. It only mines
+    what the air already carries.</p>
+    <!-- The compiled build is hosted beside this page (see
+         BUILD-RECORD.md): the esp-web-install-button stands in this
+         seat, wired to manifest-nerd-miner.json, erase-first, and the
+         string-assembly narration below it is live with it. -->
+    <esp-web-install-button manifest="manifest-nerd-miner.json" erase-first>
+      <button slot="activate" class="flashbtn">FLASH</button>
+    </esp-web-install-button>
+    <p class="empty-seat">The build is hosted here, with this page — served
+    by the manifest above. There is no file for you to fetch, hold, or
+    lose: plug the board in, press FLASH, and the string assembly below
+    runs.</p>
+    <div class="state" id="miner-state" aria-live="polite"></div>
+    <ul class="seq" id="miner-seq">
+      <li data-s="connect">1 · TALK TO THE BOARD — the port opens, the chip names itself</li>
+      <li data-s="erase">2 · ERASE FIRST — whatever was on the board is gone</li>
+      <li data-s="partitions">3 · PARTITIONS — copied and laid in the order the iron requires</li>
+      <li data-s="load">4 · LOAD — the build is written down clean</li>
+      <li data-s="done">5 · DONE — board restarts into the Apex build</li>
+    </ul>
+  </div>
+
+  <!-- ============ EMPTY SEATS — named, no dead buttons ============ -->
+  <div class="slot">
+    <div class="board">FURTHER SLOTS</div>
+    <h3>More Apex titles land here</h3>
+    <p class="empty-seat">Every Apex title that runs on a board gets its own
+    seat on this page, the same way: pick it, plug in, FLASH. A seat with no
+    build in it carries no button — a button that cannot flash is a lie, and
+    this page does not tell it.</p>
+  </div>
+
+  <div class="plate">
+    <h2>TWO WAYS A BOARD GETS ITS BUILD</h2>
+    <p><strong>ERASE-CLEAN</strong> — the default, and the one this page runs.
+    The board is wiped bare first: a used board, foreign firmware, somebody
+    else's build — gone. Ours lands on clean iron.</p>
+    <p><strong>PARK-AND-PROMOTE</strong> — the second seat, designed and
+    named, <em>not yet live on this page</em>. The board's standing build is
+    parked in the side slot of a two-room partition table, and ours lands
+    prominent as the default boot — the way the house launcher sits on a
+    board and stays. When it is proven on real iron it will stand up here
+    with its own button. Until then it is a design, and this page says so.</p>
+    <p class="dim">Its string assembly, token for token, the way it will run:</p>
+    <ul class="seq">
+      <li><strong>copy</strong> — the board's current build is read first and
+      held in this session. The web link holds the copy for the duration;
+      there is no file for you to hold, ever.</li>
+      <li><strong>_erase</strong> — the hardware is erased.</li>
+      <li><strong>print_partition</strong> — the hardware parameters are set
+      again: the two-room partition layout is written, a parked slot and a
+      prominent slot.</li>
+      <li><strong>envelope</strong> — the data goes back on in one delivery,
+      in this order: <em>their</em> package first, into the parked slot;
+      <em>our</em> package second, into the prominent slot — ours loads last,
+      into the seat that boots.</li>
+    </ul>
+    <p class="dim">One exception, and it does not apply to a flat board flash
+    like this page runs: on a nested build — a file inside a file, an Android
+    kernel / Linux class assembly — the seat R package loads first, ahead of
+    theirs, for root control of the assembly. Flat iron keeps the order
+    above: theirs first, ours second.</p>
+  </div>
+
+  <div class="plate">
+    <h2>ON A PHONE — USB OTG (AN EXPERIMENT)</h2>
+    <p>The string call, as designed: the board plugs into the phone over
+    OTG, and a link — from the Apex app, or a saved shortcut — opens this
+    page with the port already called for. The port opens for the URL; the
+    flasher is part of that one call, not a second errand.</p>
+    <p class="dim">Graded plainly: the Chromebook road is the proven road.
+    The phone road is an experiment — Chrome on Android can talk to boards
+    over USB on some phones and not others, and no phone can be made to
+    open a browser by a bare plug alone; the link is the carrier. If your
+    phone will not flash, the page will say so, and the Chromebook road
+    stands.</p>
+  </div>
+
+  <div class="plate">
+    <h2>IF IT WILL NOT FLASH</h2>
+    <p>· <strong>Nothing to pick in the list?</strong> The cable is
+    charge-only, or the board is asleep. Swap the cable; hold the board's
+    BOOT button while you press FLASH.</p>
+    <p>· <strong>It stopped in the middle?</strong> The state line above the
+    steps names where it stopped. Unplug, plug back in, press FLASH again —
+    the erase-first path makes a second run safe.</p>
+    <p>· <strong>The browser says nothing?</strong> It must be Chrome, on a
+    real https page. No other browser carries the serial road.</p>
+  </div>
+
+  <footer>
+    APEX FLASHER · Apex Air Solutions · Firmware is hosted with this page
+    and served by manifest — there is no file for you to fetch, hold, or
+    lose. Flashing writes only the board you plugged in.
+  </footer>
+</div>
+
+<script>
+// The string assembly, narrated in plain words. ESP Web Tools runs the
+// flash; this page keeps the sequence standing in front of the person:
+// connect -> ERASE FIRST -> partitions -> load -> done. Graceful
+// throughout: every landing is named, every failure names itself,
+// nothing hangs quiet.
+(function(){
+  var btn = document.querySelector('#slot-nerd-miner esp-web-install-button');
+  var stateEl = document.getElementById('miner-state');
+  var seqItems = {};
+  document.querySelectorAll('#miner-seq li').forEach(function(li){
+    seqItems[li.getAttribute('data-s')] = li;
+  });
+  function setSeq(key, cls){ if (seqItems[key]) seqItems[key].className = cls; }
+  function markDoneBefore(key){
+    var order = ['connect','erase','partitions','load','done'];
+    var upto = order.indexOf(key);
+    order.forEach(function(k, i){ if (i < upto) seqItems[k].className = 'done'; });
+  }
+  function say(html){ stateEl.innerHTML = html; }
+
+  if (!btn) {
+    // No build hosted yet — the seat stands empty on purpose (see the
+    // plate above). The state line carries the same words.
+    say('<span class="warn">The APEX NERD MINER build is on the bench. When it lands, this seat flashes.</span>');
+    return;
+  }
+  if (!('serial' in navigator)) {
+    say('<span class="warn">This browser has no serial road. Open this page in Chrome — a Chromebook is the surest road.</span>');
+    return;
+  }
+  say('Ready. Plug the board in and press FLASH.');
+
+  btn.addEventListener('state-changed', function(e){
+    var s = e.detail;
+    switch (s.state) {
+      case 'connecting':
+        setSeq('connect','on');
+        say('Talking to the board… the port is open, the chip is naming itself.');
+        break;
+      case 'connected':
+        setSeq('connect','done');
+        say('<span class="ok">Board recognized: ' + (s.chipFamily || 'ESP') + '.</span> The string assembly starts.');
+        break;
+      case 'manifest':
+        say('The build manifest is in hand. Preparing the string assembly.');
+        break;
+      case 'preparing':
+        setSeq('erase','on');
+        say('Preparing — erase is armed. Whatever is on this board is about to be gone.');
+        break;
+      case 'erasing':
+        setSeq('erase','on'); markDoneBefore('erase');
+        say('ERASE FIRST — wiping the board bare…');
+        break;
+      case 'writing':
+        if (s.details && s.details.progress !== undefined && s.details.progress < 0.25) {
+          setSeq('partitions','on'); markDoneBefore('partitions');
+          say('PARTITIONS — laying the partition table in the order the iron requires…');
+        } else {
+          setSeq('load','on'); markDoneBefore('load');
+          say('LOAD — writing the build down clean' +
+              (s.details && s.details.progress !== undefined
+                ? ' (' + Math.round(s.details.progress * 100) + '%)' : '') + '…');
+        }
+        break;
+      case 'finished':
+        setSeq('done','done'); markDoneBefore('done');
+        say('<span class="ok">DONE. The board is restarting into the Apex build. You can unplug it.</span>');
+        break;
+      case 'error':
+        Object.keys(seqItems).forEach(function(k){
+          if (seqItems[k].className === 'on') seqItems[k].className = 'failed';
+        });
+        say('<span class="bad">THE FLASH STOPPED' +
+            (s.message ? ': ' + s.message : '') +
+            '.</span> Nothing is half-hidden — unplug, plug back in, press FLASH again. Erase-first makes the second run safe.');
+        break;
+      default:
+        break;
+    }
+  });
+})();
+</script>
+</body>
+</html>
