@@ -1,0 +1,1 @@
+{"builds":[{"chipFamily":"ESP32","parts":[{"offset":4096,"path":"firmware/apex-nerd-miner/bootloader.bin"},{"offset":32768,"path":"firmware/apex-nerd-miner/partitions.bin"},{"offset":57344,"path":"firmware/apex-nerd-miner/boot_app0.bin"},{"offset":65536,"path":"firmware/apex-nerd-miner/firmware.bin"}]}],"name":"APEX NERD MINER","version":"0.1.0"}
