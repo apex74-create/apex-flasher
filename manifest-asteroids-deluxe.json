@@ -1,0 +1,1 @@
+{"builds":[{"chipFamily":"ESP32","parts":[{"offset":4096,"path":"firmware/asteroids-deluxe/bootloader.bin"},{"offset":32768,"path":"firmware/asteroids-deluxe/partitions.bin"},{"offset":57344,"path":"firmware/asteroids-deluxe/boot_app0.bin"},{"offset":65536,"path":"firmware/asteroids-deluxe/firmware.bin"}]}],"name":"ASTEROIDS DELUXE","version":"1.0.0"}

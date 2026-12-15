@@ -124,6 +124,60 @@
     </ul>
   </div>
 
+  <!-- ============ SLOT TWO — ASTEROIDS DELUXE ============ -->
+  <div class="slot" id="slot-asteroids">
+    <div class="board">SLOT TWO · BOARD: CYD — ESP32-2432S028 (ESP32, 2.8&Prime; TOUCH GLASS)</div>
+    <h3>ASTEROIDS DELUXE</h3>
+    <p class="what">The house '79 vector game, on the board's own glass.
+    Rocks split large to small, saucers and triangle hunters cross the
+    field, and the assist satellite racks you in — twin guns, Motor II, a
+    shield charge — if you come in slow and matched. It plays entirely on
+    the board: the touch plates on its glass are the controls. It asks
+    the network for nothing.</p>
+    <esp-web-install-button manifest="manifest-asteroids-deluxe.json" erase-first>
+      <button slot="activate" class="flashbtn">FLASH</button>
+    </esp-web-install-button>
+    <p class="empty-seat">The build is hosted here, with this page — served
+    by the manifest above. There is no file for you to fetch, hold, or
+    lose: plug the board in, press FLASH, and the string assembly below
+    runs.</p>
+    <div class="state" id="asteroids-state" aria-live="polite"></div>
+    <ul class="seq" id="asteroids-seq">
+      <li data-s="connect">1 · TALK TO THE BOARD — the port opens, the chip names itself</li>
+      <li data-s="erase">2 · ERASE FIRST — whatever was on the board is gone</li>
+      <li data-s="partitions">3 · PARTITIONS — copied and laid in the order the iron requires</li>
+      <li data-s="load">4 · LOAD — the build is written down clean</li>
+      <li data-s="done">5 · DONE — board restarts into the Apex build</li>
+    </ul>
+  </div>
+
+  <!-- ============ SLOT THREE — LUNAR LANDER ============ -->
+  <div class="slot" id="slot-lunar-lander">
+    <div class="board">SLOT THREE · BOARD: CYD — ESP32-2432S028 (ESP32, 2.8&Prime; TOUCH GLASS)</div>
+    <h3>LUNAR LANDER</h3>
+    <p class="what">Real physics and a staged ship: launch the full stack,
+    blow the bottom stage, and land just the pod — the crevice on the
+    mountainside pays 1000 if you can thread it. Three worlds on a stepped
+    pick, with the real gravities: Europa 1.31, the Moon 1.62, Mars 3.71.
+    It plays entirely on the board, on its touch plates. It asks the
+    network for nothing.</p>
+    <esp-web-install-button manifest="manifest-lunar-lander.json" erase-first>
+      <button slot="activate" class="flashbtn">FLASH</button>
+    </esp-web-install-button>
+    <p class="empty-seat">The build is hosted here, with this page — served
+    by the manifest above. There is no file for you to fetch, hold, or
+    lose: plug the board in, press FLASH, and the string assembly below
+    runs.</p>
+    <div class="state" id="lander-state" aria-live="polite"></div>
+    <ul class="seq" id="lander-seq">
+      <li data-s="connect">1 · TALK TO THE BOARD — the port opens, the chip names itself</li>
+      <li data-s="erase">2 · ERASE FIRST — whatever was on the board is gone</li>
+      <li data-s="partitions">3 · PARTITIONS — copied and laid in the order the iron requires</li>
+      <li data-s="load">4 · LOAD — the build is written down clean</li>
+      <li data-s="done">5 · DONE — board restarts into the Apex build</li>
+    </ul>
+  </div>
+
   <!-- ============ EMPTY SEATS — named, no dead buttons ============ -->
   <div class="slot">
     <div class="board">FURTHER SLOTS</div>
@@ -206,10 +260,13 @@
 // throughout: every landing is named, every failure names itself,
 // nothing hangs quiet.
 (function(){
-  var btn = document.querySelector('#slot-nerd-miner esp-web-install-button');
-  var stateEl = document.getElementById('miner-state');
+  // One narration per slot; every slot's string assembly is narrated the
+  // same way, in front of the person flashing it.
+  function wireSlot(slotId, stateId, seqId){
+  var btn = document.querySelector('#' + slotId + ' esp-web-install-button');
+  var stateEl = document.getElementById(stateId);
   var seqItems = {};
-  document.querySelectorAll('#miner-seq li').forEach(function(li){
+  document.querySelectorAll('#' + seqId + ' li').forEach(function(li){
     seqItems[li.getAttribute('data-s')] = li;
   });
   function setSeq(key, cls){ if (seqItems[key]) seqItems[key].className = cls; }
@@ -281,6 +338,10 @@
         break;
     }
   });
+  }
+  wireSlot('slot-nerd-miner', 'miner-state', 'miner-seq');
+  wireSlot('slot-asteroids', 'asteroids-state', 'asteroids-seq');
+  wireSlot('slot-lunar-lander', 'lander-state', 'lander-seq');
 })();
 </script>
 </body>
